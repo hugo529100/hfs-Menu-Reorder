@@ -1,6 +1,12 @@
-#menu-entry-comment,
-#menu-entry-download,
-#menu-entry-create-folder,
-#menu-entry-delete{
-    margin-bottom:15px;
+/* 菜單分組之間的灰色細線 */
+.file-menu .menu-separator {
+    display: block;
+    height: 0;
+    border: 0;
+    border-top: 1px solid var(--good-contrast);
+    margin: 4px 0;
+    padding: 0;
+    pointer-events: none;
+    width: 100%;
+    box-sizing: border-box;
 }
