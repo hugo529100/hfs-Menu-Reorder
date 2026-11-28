@@ -4,18 +4,10 @@ const MENU_EVENTS = ['fileMenu', 'folderMenu'];
 
 const GROUPS = [
     ['comment'],                          // 1. Comment
-    ['show', 'open'],                     // 2. Show / Open（檔案選單才有）
-    ['reload', 'list', 'download'],       // 3. Reload、Get list、Download
-    ['create-folder', 'cut', 'rename'],   // 4. Create folder、Cut、Rename
+    ['show', 'open', 'download'],         // 2. Show / Open / Download（Download 緊接在 Open 下）
+    ['reload', 'list'],                   // 3. Reload、Get list
+    ['create-folder', 'cut', 'copy', 'rename'],   // 4. Create folder、Cut、Copy、Rename（Copy 必須在 Cut 之下）
     // delete 不列入分組，最後單獨處理
-];
-
-// 各固定分組尾端的分隔線（delete 前面的線另外處理）
-const SEPARATOR_AFTER = [
-    'comment',
-    'open',
-    'download',
-    'rename',
 ];
 
 const LAST_ID = 'delete';
@@ -66,14 +58,29 @@ function insertSeparators() {
 
     menuEl.querySelectorAll('.menu-separator').forEach(el => el.remove());
 
-    // 固定分組之間的分隔線
-    for (const id of SEPARATOR_AFTER) {
-        const item = menuEl.querySelector('#menu-entry-' + id);
-        if (!item) continue;
-        if (item.nextElementSibling?.classList.contains('menu-separator')) continue;
+    // copy-files returns its Copy entry from the fileMenu handler; HFS appends
+    // returned entries after the menu array is reordered. Enforce the visual
+    // order here so Copy sits directly below Cut even when copy is appended last.
+    const copyItem = menuEl.querySelector('#menu-entry-copy');
+    const cutItem = menuEl.querySelector('#menu-entry-cut');
+    if (copyItem && cutItem && cutItem.nextElementSibling !== copyItem) {
+        cutItem.after(copyItem);
+    }
+
+    // 固定分組之間的分隔線：每個分組只在最後一個實際存在的項目後畫一條
+    for (const group of GROUPS) {
+        let last = null;
+        for (const id of group) {
+            const item = menuEl.querySelector('#menu-entry-' + id);
+            if (!item) continue;
+            if (!last || (last.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+                last = item;
+            }
+        }
+        if (!last) continue;
         const hr = document.createElement('hr');
         hr.className = 'menu-separator';
-        item.after(hr);
+        last.after(hr);
     }
 
     // === 收尾：把 delete 物理移到 .file-menu 最底，並在它前面補一條線 ===
