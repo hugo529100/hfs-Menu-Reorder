@@ -1,4 +1,4 @@
-/* 菜單分組之間的灰色細線 */
+/* Thin gray line between menu groups */
 .file-menu .menu-separator {
     display: block;
     height: 0;
@@ -9,4 +9,64 @@
     pointer-events: none;
     width: 100%;
     box-sizing: border-box;
+}
+
+/* ===== Collapsed menu row ===== */
+.file-menu .menu-collapse {
+    display: flex;
+    flex-direction: column;
+    gap: .7em 1em;
+}
+
+.file-menu .menu-collapse-body {
+    display: none;
+    flex-direction: column;
+    gap: .7em 1em;
+}
+
+.file-menu .menu-collapse.open .menu-collapse-body {
+    display: flex;
+}
+
+/* The toggle is an <a> like native entries, so layout and hover come from HFS */
+.file-menu .menu-collapse-toggle {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.file-menu .menu-collapse-toggle:focus-visible {
+    outline: 2px solid var(--focus-color);
+    outline-offset: 2px;
+}
+
+/* Same footprint as a native menu icon: 1em wide + .5em gap */
+.file-menu .menu-collapse-arrow {
+    flex: none;
+    position: relative;
+    width: 1em;
+    height: 1em;
+    margin-right: .5em;
+}
+
+.file-menu .menu-collapse-arrow::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    border-left: 5px solid currentColor;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    transform: translate(-35%, -50%);
+    transition: transform .15s;
+}
+
+.file-menu .menu-collapse.open .menu-collapse-arrow::before {
+    transform: translate(-50%, -50%) rotate(90deg);
+}
+
+/* Delete: only a translucent red background; all other styling comes from .file-menu a */
+.file-menu #menu-entry-delete {
+    background-color: rgba(220, 38, 38, .16);
 }
